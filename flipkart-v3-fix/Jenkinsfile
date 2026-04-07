@@ -1,0 +1,327 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven-3.9'
+        jdk 'JDK-17'
+    }
+
+    environment {
+        DOCKER_REGISTRY      = 'docker.io/flipkart'
+        DOCKER_CREDENTIALS   = credentials('docker-hub-creds')
+        KUBECONFIG_CREDS     = credentials('kubeconfig')
+        AWS_CREDENTIALS      = credentials('aws-creds')
+        SONAR_TOKEN          = credentials('sonar-token')
+        VERSION              = "${env.BUILD_NUMBER}"
+        IMAGE_TAG            = "${VERSION}"
+    }
+
+    parameters {
+        choice(name: 'SERVICE', choices: [
+            'all',
+            'common-lib',
+            'eureka-server',
+            'config-server',
+            'api-gateway',
+            'user-service',
+            'product-service',
+            'order-service',
+            'payment-service',
+            'notification-service',
+            'cart-service',
+            'inventory-service',
+            'review-service'
+        ], description: 'Which service to build and deploy')
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'staging', 'production'], description: 'Target environment')
+        booleanParam(name: 'SKIP_TESTS', defaultValue: false, description: 'Skip unit tests')
+        booleanParam(name: 'SKIP_SONAR', defaultValue: false, description: 'Skip SonarQube analysis')
+        booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Deploy after build')
+    }
+
+    stages {
+
+        stage('📋 Checkout') {
+            steps {
+                cleanWs()
+                checkout scm
+                script {
+                    env.GIT_COMMIT_MSG = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
+                    env.GIT_AUTHOR = sh(script: 'git log -1 --pretty=%an', returnStdout: true).trim()
+                    echo "Building: ${env.GIT_COMMIT_MSG} by ${env.GIT_AUTHOR}"
+                }
+            }
+        }
+
+        stage('🔨 Build common-lib') {
+            steps {
+                dir('common-lib') {
+                    sh 'mvn clean install -DskipTests'
+                }
+            }
+        }
+
+        stage('🧪 Test') {
+            when {
+                not { expression { params.SKIP_TESTS } }
+            }
+            parallel {
+                stage('Test: user-service') {
+                    when { anyOf { expression { params.SERVICE == 'all' || params.SERVICE == 'user-service' } } }
+                    steps {
+                        dir('user-service') {
+                            sh 'mvn test -Dspring.profiles.active=test'
+                        }
+                        publishTestResults testResultsPattern: 'user-service/target/surefire-reports/**/*.xml'
+                        publishCoverage adapters: [jacocoAdapter('user-service/target/site/jacoco/jacoco.xml')]
+                    }
+                }
+                stage('Test: product-service') {
+                    when { anyOf { expression { params.SERVICE == 'all' || params.SERVICE == 'product-service' } } }
+                    steps {
+                        dir('product-service') {
+                            sh 'mvn test -Dspring.profiles.active=test'
+                        }
+                    }
+                }
+                stage('Test: order-service') {
+                    when { anyOf { expression { params.SERVICE == 'all' || params.SERVICE == 'order-service' } } }
+                    steps {
+                        dir('order-service') {
+                            sh 'mvn test -Dspring.profiles.active=test'
+                        }
+                    }
+                }
+                stage('Test: payment-service') {
+                    when { anyOf { expression { params.SERVICE == 'all' || params.SERVICE == 'payment-service' } } }
+                    steps {
+                        dir('payment-service') {
+                            sh 'mvn test -Dspring.profiles.active=test'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('🔍 SonarQube Analysis') {
+            when {
+                not { expression { params.SKIP_SONAR } }
+            }
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        mvn sonar:sonar \
+                          -Dsonar.projectKey=flipkart-platform \
+                          -Dsonar.projectName="Flipkart Platform" \
+                          -Dsonar.host.url=http://sonarqube:9000 \
+                          -Dsonar.token=${SONAR_TOKEN} \
+                          -Dsonar.coverage.jacoco.xmlReportPaths=*/target/site/jacoco/jacoco.xml
+                    '''
+                }
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('🏗️ Maven Package') {
+            steps {
+                script {
+                    def services = getServicesToBuild()
+                    parallel services.collectEntries { svc ->
+                        ["Package: ${svc}": {
+                            dir(svc) {
+                                sh 'mvn clean package -DskipTests -Dmaven.test.skip=true'
+                            }
+                        }]
+                    }
+                }
+            }
+        }
+
+        stage('🐋 Docker Build & Push') {
+            steps {
+                script {
+                    docker.withRegistry('https://registry.hub.docker.com', 'docker-hub-creds') {
+                        def services = getServicesToBuild()
+                        services.each { svc ->
+                            if (svc != 'common-lib') {
+                                echo "Building Docker image for ${svc}..."
+                                def image = docker.build(
+                                    "${DOCKER_REGISTRY}/${svc}:${IMAGE_TAG}",
+                                    "--file ${svc}/Dockerfile ${svc}"
+                                )
+                                image.push()
+                                image.push('latest')
+                                // Clean up local image
+                                sh "docker rmi ${DOCKER_REGISTRY}/${svc}:${IMAGE_TAG} || true"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('🔒 Security Scan') {
+            steps {
+                script {
+                    def services = getServicesToBuild().findAll { it != 'common-lib' }
+                    services.each { svc ->
+                        sh """
+                            docker run --rm \
+                                aquasec/trivy:latest image \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                ${DOCKER_REGISTRY}/${svc}:${IMAGE_TAG}
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('🚀 Deploy to Dev') {
+            when {
+                allOf {
+                    expression { params.DEPLOY }
+                    expression { params.ENVIRONMENT == 'dev' }
+                }
+            }
+            steps {
+                deployToKubernetes('dev')
+            }
+        }
+
+        stage('🚀 Deploy to Staging') {
+            when {
+                allOf {
+                    expression { params.DEPLOY }
+                    expression { params.ENVIRONMENT == 'staging' }
+                }
+            }
+            steps {
+                deployToKubernetes('staging')
+            }
+        }
+
+        stage('✋ Production Approval') {
+            when {
+                allOf {
+                    expression { params.DEPLOY }
+                    expression { params.ENVIRONMENT == 'production' }
+                }
+            }
+            steps {
+                timeout(time: 30, unit: 'MINUTES') {
+                    input(
+                        message: "🚀 Deploy version ${IMAGE_TAG} to PRODUCTION?",
+                        ok: 'Deploy',
+                        submitter: 'admin,tech-lead',
+                        parameters: [
+                            booleanParam(name: 'CONFIRM', defaultValue: false,
+                                        description: 'I have verified staging deployment and approve this release')
+                        ]
+                    )
+                }
+            }
+        }
+
+        stage('🚀 Deploy to Production') {
+            when {
+                allOf {
+                    expression { params.DEPLOY }
+                    expression { params.ENVIRONMENT == 'production' }
+                }
+            }
+            steps {
+                deployToKubernetes('production')
+                // Create Git tag
+                sh "git tag -a v${IMAGE_TAG} -m 'Production release v${IMAGE_TAG}'"
+                sh "git push origin v${IMAGE_TAG}"
+            }
+        }
+
+        stage('🏥 Smoke Tests') {
+            when {
+                expression { params.DEPLOY }
+            }
+            steps {
+                script {
+                    def gatewayUrl = getGatewayUrl(params.ENVIRONMENT)
+                    sh """
+                        curl -f ${gatewayUrl}/actuator/health || exit 1
+                        echo "✅ API Gateway healthy"
+                        curl -f ${gatewayUrl}/api/v1/products?page=0&size=1 || echo "Product API check failed"
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            cleanWs()
+            junit allowEmptyResults: true, testResults: '**/target/surefire-reports/**/*.xml'
+        }
+        success {
+            slackSend(
+                color: 'good',
+                message: "✅ *Flipkart Pipeline SUCCESS*\n" +
+                         "Service: `${params.SERVICE}` | Env: `${params.ENVIRONMENT}` | Build: `#${env.BUILD_NUMBER}`\n" +
+                         "Commit: `${env.GIT_COMMIT_MSG}` by ${env.GIT_AUTHOR}\n" +
+                         "Build URL: ${env.BUILD_URL}"
+            )
+        }
+        failure {
+            slackSend(
+                color: 'danger',
+                message: "❌ *Flipkart Pipeline FAILED*\n" +
+                         "Service: `${params.SERVICE}` | Env: `${params.ENVIRONMENT}` | Build: `#${env.BUILD_NUMBER}`\n" +
+                         "Build URL: ${env.BUILD_URL}"
+            )
+            emailext(
+                subject: "Build FAILED: Flipkart ${params.SERVICE} #${env.BUILD_NUMBER}",
+                body: "Build URL: ${env.BUILD_URL}",
+                to: 'dev-team@flipkart.com'
+            )
+        }
+    }
+}
+
+// ─── Helper Functions ──────────────────────────────────────────────────────
+
+def getServicesToBuild() {
+    if (params.SERVICE == 'all') {
+        return ['common-lib', 'eureka-server', 'config-server', 'api-gateway',
+                'user-service', 'product-service', 'order-service', 'payment-service',
+                'notification-service', 'cart-service', 'inventory-service', 'review-service']
+    }
+    return [params.SERVICE]
+}
+
+def deployToKubernetes(String env) {
+    withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+        def namespace = "flipkart-${env}"
+        def services = getServicesToBuild().findAll { it != 'common-lib' }
+        services.each { svc ->
+            sh """
+                kubectl set image deployment/${svc} \
+                    ${svc}=${DOCKER_REGISTRY}/${svc}:${IMAGE_TAG} \
+                    --namespace=${namespace} \
+                    --kubeconfig=\${KUBECONFIG}
+                    
+                kubectl rollout status deployment/${svc} \
+                    --namespace=${namespace} \
+                    --timeout=300s \
+                    --kubeconfig=\${KUBECONFIG}
+            """
+        }
+    }
+}
+
+def getGatewayUrl(String env) {
+    switch (env) {
+        case 'dev': return 'http://api-gateway-dev.flipkart.internal'
+        case 'staging': return 'http://api-gateway-staging.flipkart.internal'
+        case 'production': return 'https://api.flipkart.com'
+        default: return 'http://localhost:8080'
+    }
+}

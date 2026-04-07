@@ -1,0 +1,10 @@
+.git
+.idea
+.DS_Store
+__MACOSX
+**/target
+**/.classpath
+**/.project
+**/.settings
+*.iml
+.env

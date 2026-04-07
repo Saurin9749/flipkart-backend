@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/api-gateway/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/cart-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/cart-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/common-lib/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/common-lib/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/config-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/config-server/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/eureka-server/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/inventory-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/inventory-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/notification-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/notification-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/order-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/order-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/payment-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/payment-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/product-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/product-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/review-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/review-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/user-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flipkart-v3-fix/user-service/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

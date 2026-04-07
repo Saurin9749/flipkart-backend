@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: flipkart-v3-fix-api-gateway
+    newName: your-registry/flipkart-v3-fix-api-gateway
+    newTag: latest
+  - name: flipkart-v3-fix-user-service
+    newName: your-registry/flipkart-v3-fix-user-service
+    newTag: latest
+  - name: flipkart-v3-fix-product-service
+    newName: your-registry/flipkart-v3-fix-product-service
+    newTag: latest
+  - name: flipkart-v3-fix-order-service
+    newName: your-registry/flipkart-v3-fix-order-service
+    newTag: latest
+  - name: flipkart-v3-fix-payment-service
+    newName: your-registry/flipkart-v3-fix-payment-service
+    newTag: latest
+  - name: flipkart-v3-fix-notification-service
+    newName: your-registry/flipkart-v3-fix-notification-service
+    newTag: latest
+  - name: flipkart-v3-fix-cart-service
+    newName: your-registry/flipkart-v3-fix-cart-service
+    newTag: latest
+  - name: flipkart-v3-fix-inventory-service
+    newName: your-registry/flipkart-v3-fix-inventory-service
+    newTag: latest
+  - name: flipkart-v3-fix-review-service
+    newName: your-registry/flipkart-v3-fix-review-service
+    newTag: latest
+  - name: flipkart-v3-fix-config-server
+    newName: your-registry/flipkart-v3-fix-config-server
+    newTag: latest
+  - name: flipkart-v3-fix-eureka-server
+    newName: your-registry/flipkart-v3-fix-eureka-server
+    newTag: latest

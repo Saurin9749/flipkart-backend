@@ -1,0 +1,131 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: api-gateway
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: cart-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-server
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: config-server
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eureka
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: eureka
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: inventory-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: notification-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: order-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: payment-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: product-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: review-service
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: flipkart
+spec:
+  template:
+    spec:
+      containers:
+        - name: user-service
+          imagePullPolicy: Never

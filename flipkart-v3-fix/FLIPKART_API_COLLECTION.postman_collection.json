@@ -1,0 +1,903 @@
+{
+  "info": {
+    "name": "Flipkart Microservices Platform",
+    "description": "Complete API test collection for all 8 microservices through API Gateway (port 8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:8080" },
+    { "key": "ACCESS_TOKEN", "value": "" },
+    { "key": "REFRESH_TOKEN", "value": "" },
+    { "key": "USER_ID", "value": "" },
+    { "key": "PRODUCT_ID", "value": "" },
+    { "key": "ORDER_ID", "value": "" },
+    { "key": "PAYMENT_ID", "value": "" },
+    { "key": "CART_ITEM_ID", "value": "" },
+    { "key": "REVIEW_ID", "value": "" },
+    { "key": "INVENTORY_ID", "value": "" },
+    { "key": "CATEGORY_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1 - AUTH (User Service)",
+      "item": [
+        {
+          "name": "Register Customer",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  var json = pm.response.json();",
+            "  pm.collectionVariables.set('USER_ID', json.data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"rahul.sharma@example.com\",\n  \"password\": \"SecurePass@123\",\n  \"phoneNumber\": \"9876543210\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 200) {",
+            "  var json = pm.response.json();",
+            "  pm.collectionVariables.set('ACCESS_TOKEN', json.data.accessToken);",
+            "  pm.collectionVariables.set('REFRESH_TOKEN', json.data.refreshToken);",
+            "  pm.collectionVariables.set('USER_ID', json.data.userId);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rahul.sharma@example.com\",\n  \"password\": \"SecurePass@123\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/logout",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}" }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rahul.sharma@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/reset-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<reset-token-from-email>\",\n  \"newPassword\": \"NewSecurePass@456\"\n}" }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/auth/verify-email?token=<verification-token>"
+          }
+        },
+        {
+          "name": "Resend Verification Email",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/resend-verification",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rahul.sharma@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Send OTP (Phone)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/send-otp",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phoneNumber\": \"9876543210\"\n}" }
+          }
+        },
+        {
+          "name": "Verify OTP (Phone)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/auth/verify-otp",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phoneNumber\": \"9876543210\",\n  \"otp\": \"123456\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - USER PROFILE",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/users/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/v1/users/me",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Kumar\",\n  \"dateOfBirth\": \"1995-06-15\",\n  \"gender\": \"MALE\"\n}" }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/users/me/password",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"SecurePass@123\",\n  \"newPassword\": \"NewPass@789\",\n  \"confirmPassword\": \"NewPass@789\"\n}" }
+          }
+        },
+        {
+          "name": "Get My Addresses",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/users/me/addresses",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Add Address",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/users/me/addresses",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Rahul Sharma\",\n  \"phoneNumber\": \"9876543210\",\n  \"addressLine1\": \"101, Tech Park\",\n  \"addressLine2\": \"Koramangala\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"country\": \"India\",\n  \"pincode\": \"560034\",\n  \"type\": \"HOME\",\n  \"isDefault\": true\n}" }
+          }
+        },
+        {
+          "name": "Update Address",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/v1/users/me/addresses/<address-id>",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Rahul Sharma\",\n  \"phoneNumber\": \"9876543210\",\n  \"addressLine1\": \"202, Brigade Road\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"pincode\": \"560025\",\n  \"type\": \"WORK\"\n}" }
+          }
+        },
+        {
+          "name": "Set Default Address",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/users/me/addresses/<address-id>/default",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Delete Address",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/users/me/addresses/<address-id>",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Get All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/users/admin?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Search Users",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/users/admin/search?query=rahul",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Get User Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/users/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - CATEGORIES (Product Service)",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories" }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories/{{CATEGORY_ID}}" }
+        },
+        {
+          "name": "Get Category by Slug",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories/slug/electronics" }
+        },
+        {
+          "name": "Get Subcategories",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories/{{CATEGORY_ID}}/subcategories" }
+        },
+        {
+          "name": "ADMIN - Create Root Category",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('CATEGORY_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/categories",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Electronic gadgets and devices\",\n  \"sortOrder\": 1\n}" }
+          }
+        },
+        {
+          "name": "ADMIN - Create Subcategory",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/categories",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Smartphones\",\n  \"description\": \"Mobile phones and accessories\",\n  \"parentId\": \"{{CATEGORY_ID}}\",\n  \"sortOrder\": 1\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - PRODUCTS (Product Service)",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/products?page=0&size=10&sort=createdAt,desc" }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/products/{{PRODUCT_ID}}" }
+        },
+        {
+          "name": "Get Product by Slug",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/products/slug/samsung-galaxy-s24-ultra" }
+        },
+        {
+          "name": "Get Featured Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/products/featured?page=0&size=8" }
+        },
+        {
+          "name": "Search Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/search/products?q=samsung&page=0&size=10" }
+        },
+        {
+          "name": "Filter Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/products/filter?categoryId={{CATEGORY_ID}}&minPrice=5000&maxPrice=80000&brand=Samsung&page=0&size=10" }
+        },
+        {
+          "name": "Get Products by Category",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories/{{CATEGORY_ID}}/products?page=0&size=10" }
+        },
+        {
+          "name": "Get Brands by Category",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/v1/categories/{{CATEGORY_ID}}/brands" }
+        },
+        {
+          "name": "SELLER - Create Product",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('PRODUCT_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/admin/products",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"description\": \"The ultimate Galaxy AI smartphone with 200MP camera\",\n  \"shortDescription\": \"AI-powered Galaxy experience\",\n  \"mrp\": 129999,\n  \"sellingPrice\": 109999,\n  \"categoryId\": \"{{CATEGORY_ID}}\",\n  \"brand\": \"Samsung\",\n  \"sku\": \"SAMS-S24U-256-BLK\",\n  \"gstPercentage\": 18,\n  \"hsnCode\": \"8517\",\n  \"isFeatured\": true,\n  \"isReturnable\": true,\n  \"returnWindowDays\": 10,\n  \"warranty\": \"1 Year Manufacturer Warranty\",\n  \"attributes\": {\n    \"RAM\": \"12GB\",\n    \"Storage\": \"256GB\",\n    \"Color\": \"Titanium Black\",\n    \"Battery\": \"5000mAh\"\n  },\n  \"tags\": \"samsung,galaxy,s24,ultra,smartphone,5g\"\n}" }
+          }
+        },
+        {
+          "name": "SELLER - Update Product",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/v1/admin/products/{{PRODUCT_ID}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"sellingPrice\": 99999,\n  \"mrp\": 129999\n}" }
+          }
+        },
+        {
+          "name": "SELLER - Upload Product Images",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/admin/products/{{PRODUCT_ID}}/images",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }],
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "images", "type": "file", "description": "Upload 1-8 product images (max 10MB each)" }
+            ]}
+          }
+        },
+        {
+          "name": "SELLER - Update Product Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/admin/products/{{PRODUCT_ID}}/status",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\"\n}" }
+          }
+        },
+        {
+          "name": "SELLER - Get My Products",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/admin/products/my?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "SELLER - Delete Product Image",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/admin/products/{{PRODUCT_ID}}/images",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"imageUrl\": \"https://s3.amazonaws.com/flipkart-product-images/products/xxx/image.jpg\"\n}" }
+          }
+        },
+        {
+          "name": "SELLER - Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/admin/products/{{PRODUCT_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "SELLER - Product Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/admin/products/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - CART (Cart Service)",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/cart",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Cart Item Count",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/cart/count",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 200) {",
+            "  var items = pm.response.json().data.items;",
+            "  if (items && items.length > 0) pm.collectionVariables.set('CART_ITEM_ID', items[0].id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/cart/items",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{PRODUCT_ID}}\",\n  \"productName\": \"Samsung Galaxy S24 Ultra\",\n  \"brand\": \"Samsung\",\n  \"sellerId\": \"seller-uuid-here\",\n  \"quantity\": 1,\n  \"unitPrice\": 109999,\n  \"mrp\": 129999\n}" }
+          }
+        },
+        {
+          "name": "Update Cart Item Quantity",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/cart/items/{{CART_ITEM_ID}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}" }
+          }
+        },
+        {
+          "name": "Remove Cart Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/cart/items/{{CART_ITEM_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/cart",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - ORDERS (Order Service) — SAGA",
+      "item": [
+        {
+          "name": "Place Order (Triggers SAGA)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('ORDER_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/orders",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{PRODUCT_ID}}\",\n      \"productName\": \"Samsung Galaxy S24 Ultra\",\n      \"brand\": \"Samsung\",\n      \"sellerId\": \"seller-uuid-here\",\n      \"sellerName\": \"TechStore India\",\n      \"quantity\": 1,\n      \"unitPrice\": 109999,\n      \"gstPercentage\": 18\n    }\n  ],\n  \"addressId\": \"<address-id-from-profile>\",\n  \"paymentMethod\": \"ONLINE\"\n}" }
+          }
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders?page=0&size=10",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/{{ORDER_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Order by Order Number",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/number/FK-20241215-001000",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Orders by Status",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/my/status/PROCESSING?page=0&size=10",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/cancel",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Changed my mind\"\n}" }
+          }
+        },
+        {
+          "name": "Request Return",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/items/<item-id>/return",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Product is defective\"\n}" }
+          }
+        },
+        {
+          "name": "SELLER - Get My Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/seller/my?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Get All Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/admin/all?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Update Order Status (Ship)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/orders/admin/{{ORDER_ID}}/status",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SHIPPED\",\n  \"trackingNumber\": \"DTDC123456789\",\n  \"logisticsProvider\": \"DTDC\"\n}" }
+          }
+        },
+        {
+          "name": "ADMIN - Mark Order Delivered",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/orders/admin/{{ORDER_ID}}/status",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"DELIVERED\"\n}" }
+          }
+        },
+        {
+          "name": "ADMIN - Order Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/orders/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - PAYMENTS (Payment Service)",
+      "item": [
+        {
+          "name": "Verify & Capture Payment (After Razorpay callback)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 200) {",
+            "  pm.collectionVariables.set('PAYMENT_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/payments/verify",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{ORDER_ID}}\",\n  \"gatewayOrderId\": \"order_Razorpay123\",\n  \"gatewayPaymentId\": \"pay_Razorpay456\",\n  \"gatewaySignature\": \"valid_hmac_sha256_signature\",\n  \"paymentMethod\": \"UPI\"\n}" }
+          }
+        },
+        {
+          "name": "Get Payment by Order ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/order/{{ORDER_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Payment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/{{PAYMENT_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get My Payment History",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/my?page=0&size=10",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Initiate Refund",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/payments/{{PAYMENT_ID}}/refund",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 109999.00,\n  \"reason\": \"Order cancelled by customer\"\n}" }
+          }
+        },
+        {
+          "name": "ADMIN - All Payments",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/admin/all?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Payments by Status",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/admin/status/SUCCESS?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Payment Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/payments/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 - INVENTORY (Inventory Service)",
+      "item": [
+        {
+          "name": "Create Inventory for Product",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('INVENTORY_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/inventory",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{PRODUCT_ID}}\",\n  \"productName\": \"Samsung Galaxy S24 Ultra\",\n  \"sku\": \"SAMS-S24U-256-BLK\",\n  \"quantity\": 100,\n  \"reorderLevel\": 10,\n  \"warehouseLocation\": \"WH-BLR-01-SHELF-A3\"\n}" }
+          }
+        },
+        {
+          "name": "Get Inventory by Product ID",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/inventory/product/{{PRODUCT_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get My Inventory (Seller)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/inventory/my?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Add Stock",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/inventory/product/{{PRODUCT_ID}}/stock",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 50,\n  \"operation\": \"ADD\"\n}" }
+          }
+        },
+        {
+          "name": "Set Stock Level",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/inventory/product/{{PRODUCT_ID}}/stock",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 200,\n  \"operation\": \"SET\"\n}" }
+          }
+        },
+        {
+          "name": "Get Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/inventory/my/low-stock",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9 - REVIEWS (Review Service)",
+      "item": [
+        {
+          "name": "Get Product Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/reviews/product/{{PRODUCT_ID}}?page=0&size=10&sortBy=helpfulVotes&sortDir=desc"
+          }
+        },
+        {
+          "name": "Get Review Summary (Rating Distribution)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/reviews/product/{{PRODUCT_ID}}/summary"
+          }
+        },
+        {
+          "name": "Write a Review",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('REVIEW_ID', pm.response.json().data.id);",
+            "}"
+          ], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/reviews",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{PRODUCT_ID}}\",\n  \"orderId\": \"{{ORDER_ID}}\",\n  \"rating\": 5,\n  \"title\": \"Excellent phone - worth every rupee!\",\n  \"content\": \"The camera is outstanding, performance is top-notch. Highly recommend to anyone looking for a premium smartphone.\"\n}" }
+          }
+        },
+        {
+          "name": "Get My Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/reviews/my?page=0&size=10",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Vote Review as Helpful",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/reviews/{{REVIEW_ID}}/helpful",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"helpful\": true\n}" }
+          }
+        },
+        {
+          "name": "Delete My Review",
+          "request": {
+            "method": "DELETE",
+            "url": "{{BASE_URL}}/api/v1/reviews/{{REVIEW_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "SELLER - Respond to Review",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/reviews/{{REVIEW_ID}}/seller-response",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"response\": \"Thank you for your wonderful review! We're glad you're enjoying your Galaxy S24 Ultra.\"\n}" }
+          }
+        },
+        {
+          "name": "ADMIN - Get Pending Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/reviews/admin/pending?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Approve Review",
+          "request": {
+            "method": "PATCH",
+            "url": "{{BASE_URL}}/api/v1/reviews/admin/{{REVIEW_ID}}/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - NOTIFICATIONS (Notification Service)",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/notifications/my?page=0&size=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Get All Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/notifications/admin/all?page=0&size=50",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        },
+        {
+          "name": "ADMIN - Notification Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/notifications/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - HEALTH CHECKS",
+      "item": [
+        { "name": "API Gateway Health", "request": { "method": "GET", "url": "{{BASE_URL}}/actuator/health" } },
+        { "name": "Eureka Dashboard", "request": { "method": "GET", "url": "http://localhost:8761" } },
+        { "name": "User Service Health", "request": { "method": "GET", "url": "http://localhost:8081/actuator/health" } },
+        { "name": "Product Service Health", "request": { "method": "GET", "url": "http://localhost:8082/actuator/health" } },
+        { "name": "Order Service Health", "request": { "method": "GET", "url": "http://localhost:8083/actuator/health" } },
+        { "name": "Payment Service Health", "request": { "method": "GET", "url": "http://localhost:8084/actuator/health" } },
+        { "name": "Notification Service Health", "request": { "method": "GET", "url": "http://localhost:8085/actuator/health" } },
+        { "name": "Cart Service Health", "request": { "method": "GET", "url": "http://localhost:8086/actuator/health" } },
+        { "name": "Inventory Service Health", "request": { "method": "GET", "url": "http://localhost:8087/actuator/health" } },
+        { "name": "Review Service Health", "request": { "method": "GET", "url": "http://localhost:8088/actuator/health" } }
+      ]
+    }
+  ]
+}
