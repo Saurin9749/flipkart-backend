@@ -9,3 +9,5 @@ data:
   REDIS_HOST: redis
   REDIS_PORT: "6379"
   ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+  MAIL_HOST: smtp.gmail.com
+  MAIL_PORT: "587"

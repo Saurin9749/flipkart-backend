@@ -19,6 +19,7 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8085
+            - containerPort: 9091
           env:
             - name: SPRING_CONFIG_IMPORT
               value: optional:configserver:http://config-server:8888
@@ -44,6 +45,21 @@ spec:
                 secretKeyRef:
                   name: app-secret
                   key: MAIL_PASSWORD
+            - name: TWILIO_ACCOUNT_SID
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: TWILIO_ACCOUNT_SID
+            - name: TWILIO_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: TWILIO_AUTH_TOKEN
+            - name: TWILIO_PHONE_NUMBER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: TWILIO_PHONE_NUMBER
             - name: MANAGEMENT_HEALTH_MAIL_ENABLED
               value: "false"
             - name: KAFKA_SERVERS
@@ -61,6 +77,30 @@ spec:
                 configMapKeyRef:
                   name: app-config
                   key: ZIPKIN_URL
+            - name: MAIL_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: MAIL_HOST
+            - name: MAIL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: MAIL_PORT
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9091
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9091
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            failureThreshold: 3
 ---
 apiVersion: v1
 kind: Service

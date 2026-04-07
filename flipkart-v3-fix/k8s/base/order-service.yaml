@@ -19,15 +19,19 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8083
+            - containerPort: 9091
           env:
             - name: SPRING_CONFIG_IMPORT
               value: optional:configserver:http://config-server:8888
 
-            - name: SPRING_DATASOURCE_URL
-              value: jdbc:postgresql://postgres:5432/flipkart_orders_db
-            - name: SPRING_DATASOURCE_USERNAME
+            - name: DB_HOST
               value: postgres
-            - name: SPRING_DATASOURCE_PASSWORD
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: app-secret
@@ -50,6 +54,20 @@ spec:
                 configMapKeyRef:
                   name: app-config
                   key: ZIPKIN_URL
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9091
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9091
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            failureThreshold: 3
 ---
 apiVersion: v1
 kind: Service
